@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simple Notes</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 24px 12px;
+            color: #111827;
+        }
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            background: #fafafa;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        h1 { font-size: 22px; margin: 0 0 6px; }
+        .subtitle { font-size: 12px; color: #6b7280; margin: 0 0 24px; }
+        h2 { font-size: 16px; margin: 0 0 14px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 14px;
+            background: #fff;
+        }
+        textarea { resize: vertical; min-height: 64px; }
+        .btn-add {
+            width: 100%;
+            padding: 10px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-add:hover { background: #1d4ed8; }
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        hr { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
+        .note {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .note-header { display: flex; justify-content: space-between; align-items: center; }
+        .note-title { font-size: 16px; font-weight: 600; margin: 0; }
+        .badge {
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .note-content { color: #6b7280; font-size: 14px; margin: 10px 0; }
+        .note-actions { text-align: right; }
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-delete:hover { background: #fecaca; }
+        .empty { color: #6b7280; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simple Notes</h1>
+        <p class="subtitle">Notes Management</p>
+
+        <h2>Add New Note</h2>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" placeholder="Enter note title..." value="{{ title }}" required>
+
+            <label for="content">Content</label>
+            <textarea id="content" name="content" placeholder="Enter note content..." required>{{ content }}</textarea>
+
+            <button type="submit" class="btn-add">+ Add Note</button>
+        </form>
+
+        <hr>
+
+        <h2>Notes List ({{ notes|length }})</h2>
+        {% for note in notes %}
+            <div class="note">
+                <div class="note-header">
+                    <h3 class="note-title">{{ note.title }}</h3>
+                    <span class="badge">Note {{ note.id }}</span>
+                </div>
+                <p class="note-content">{{ note.content }}</p>
+                <form method="post" action="{% url 'delete_note' note.id %}" class="note-actions">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-delete">Delete</button>
+                </form>
+            </div>
+        {% empty %}
+            <p class="empty">Chưa có ghi chú nào.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
